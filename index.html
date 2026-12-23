@@ -50,6 +50,13 @@ button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:
  <p>Thời gian làm bài: 45 phút · Tổng điểm: 10</p>
 </header>
 <main class="wrap">
+<section class="panel" id="leaderboard">
+ <h2>🏆 BẢNG XẾP HẠNG CHUNG</h2>
+ <p class="note" id="lbStatus">Đang tải kết quả…</p>
+ <ol id="ranking"></ol>
+ <button class="secondary" onclick="loadLeaderboard()">↻ Cập nhật bảng xếp hạng</button>
+</section>
+
 <section class="panel">
  <div class="topgrid">
   <label class="field">Tên hiển thị trên bảng xếp hạng
@@ -81,12 +88,7 @@ button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:
  <div id="result" aria-live="polite"></div>
  <p class="small">Kết quả được gửi lên bảng xếp hạng chung sau khi nộp bài. Hãy dùng tên hiển thị phù hợp, không nhập thông tin cá nhân nhạy cảm.</p>
 </section>
-<section class="panel" id="leaderboard">
- <h2>🏆 BẢNG XẾP HẠNG CHUNG</h2>
- <p class="note" id="lbStatus">Đang tải kết quả…</p>
- <ol id="ranking"></ol>
- <button class="secondary" onclick="loadLeaderboard()">↻ Cập nhật bảng xếp hạng</button>
-</section>
+
 </main>
 <script>
 const LEADERBOARD_API = "https://script.google.com/macros/s/AKfycbzeVceMKhVxsxAsZcOchXhiDbF4rL8ADIbXLfn2gUVm_IYEl2ZyvawIIZ3izGU9lXjrpA/exec";
