@@ -147,7 +147,7 @@ function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function checked(name){let e=document.querySelector(`input[name="${name}"]:checked`);return e?e.value:null}
 
 // Dán URL Web App Google Apps Script sau khi triển khai vào dòng bên dưới.
-const LEADERBOARD_API = "DAN_URL_WEB_APP_GOOGLE_APPS_SCRIPT_VAO_DAY";
+const LEADERBOARD_API = "https://script.google.com/macros/s/AKfycbzeVceMKhVxsxAsZcOchXhiDbF4rL8ADIbXLfn2gUVm_IYEl2ZyvawIIZ3izGU9lXjrpA/exec";
 
 function apiRequest(params){
  return new Promise((resolve,reject)=>{
