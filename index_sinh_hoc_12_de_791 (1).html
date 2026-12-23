@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề thi thử Sinh học 12 - HKI</title>
+<style>
+:root{--green:#246b4b;--green2:#dff1e5;--ink:#23352b;--muted:#68786e;--paper:#fffef9;--line:#dce7dd;--gold:#c28a2c}
+*{box-sizing:border-box}body{margin:0;background:#edf4ed;color:var(--ink);font-family:Arial,"Segoe UI",sans-serif;line-height:1.55}
+header{background:linear-gradient(120deg,#174d38,#2c8058);color:white;padding:28px 16px 34px;text-align:center}
+header .eyebrow{letter-spacing:2px;font-size:12px;opacity:.85;font-weight:bold}
+header h1{margin:8px 0;font-size:clamp(24px,4vw,36px)}
+header p{margin:4px auto;max-width:760px;color:#e2f3e8}
+.wrap{max-width:980px;margin:-16px auto 40px;padding:0 14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 5px 18px #234b3010}
+.topgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.field{display:block;font-weight:bold;font-size:14px}
+input[type=text],input[type=number]{width:100%;padding:11px 12px;border:1px solid #cbd9ce;border-radius:9px;font:inherit;margin-top:6px;background:white}
+h2{font-size:20px;color:var(--green);margin:0 0 8px}
+h3{font-size:17px;margin:18px 0 8px;color:#254e39}
+.note{color:var(--muted);font-size:14px}
+.q{padding:14px 0;border-top:1px solid #e6eee7}
+.q:first-of-type{border-top:0}
+.qtitle{font-weight:700;margin-bottom:9px}
+.opt{display:block;padding:5px 8px;margin:3px 0;border-radius:8px;cursor:pointer}
+.opt:hover{background:#f0f7f1}
+.opt input{margin-right:8px;accent-color:var(--green)}
+.tfgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tfitem{background:#f7faf6;border:1px solid var(--line);border-radius:10px;padding:10px}
+.tfitem strong{display:block;margin-bottom:6px}
+.tfitem label{margin-right:18px;white-space:nowrap}
+.shortq{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:12px}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:var(--green);color:white}.primary:hover{background:#185239}
+.secondary{background:#e6f1e8;color:var(--green)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#result{display:none;margin-top:14px;padding:14px;border-radius:10px;background:#e7f5e9;border:1px solid #b9ddc2}
+#leaderboard ol{padding-left:28px;margin:8px 0 0}
+#leaderboard li{padding:7px 4px;border-bottom:1px solid #edf1ed}
+.rankscore{float:right;font-weight:bold;color:var(--green)}
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:650px){.topgrid,.tfgrid{grid-template-columns:1fr}.shortq{grid-template-columns:1fr 110px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">TRƯỜNG THPT BÌNH CHIỂU · ĐỀ 791</div>
+ <h1>🌿 ĐỀ THI THỬ SINH HỌC 12</h1>
+ <p>Kiểm tra học kì I · Năm học 2024–2025</p>
+ <p>Thời gian làm bài: 45 phút · Tổng điểm: 10</p>
+</header>
+<main class="wrap">
+<section class="panel" id="leaderboard">
+ <h2>🏆 BẢNG XẾP HẠNG CHUNG</h2>
+ <p class="note" id="lbStatus">Đang tải kết quả…</p>
+ <ol id="ranking"></ol>
+ <button class="secondary" onclick="loadLeaderboard()">↻ Cập nhật bảng xếp hạng</button>
+</section>
+
+<section class="panel">
+ <div class="topgrid">
+  <label class="field">Tên hiển thị trên bảng xếp hạng
+   <input id="studentName" type="text" maxlength="40" placeholder="Nhập biệt danh hoặc tên hiển thị">
+  </label>
+  <div><b>Thông tin bài thi</b><p class="note">18 câu chọn đáp án · 4 câu đúng/sai · 6 câu trả lời ngắn. Mỗi ý/câu được 0,25 điểm.</p></div>
+ </div>
+</section>
+<section class="panel">
+<h2>PHẦN I – Trắc nghiệm nhiều phương án lựa chọn (4,5 điểm)</h2>
+<p class="note">Chọn một đáp án đúng cho mỗi câu.</p>
+<div id="mcqs"></div>
+</section>
+<section class="panel">
+<h2>PHẦN II – Trắc nghiệm đúng/sai (4,0 điểm)</h2>
+<p class="note">Ở mỗi câu, chọn Đúng hoặc Sai cho từng ý a, b, c, d. Mỗi ý đúng được 0,25 điểm.</p>
+<div id="truefalse"></div>
+</section>
+<section class="panel">
+<h2>PHẦN III – Trắc nghiệm trả lời ngắn (1,5 điểm)</h2>
+<p class="note">Nhập kết quả. Với câu 3, nhập phần trăm (ví dụ: 12,5).</p>
+<div id="shortanswers"></div>
+</section>
+<section class="panel">
+ <div class="actions">
+  <button class="primary" id="submitBtn" onclick="submitExam()">Nộp bài và xem điểm</button>
+  <button class="secondary" onclick="location.reload()">Làm lại</button>
+ </div>
+ <div id="result" aria-live="polite"></div>
+ <p class="small">Kết quả được gửi lên bảng xếp hạng chung sau khi nộp bài. Hãy dùng tên hiển thị phù hợp, không nhập thông tin cá nhân nhạy cảm.</p>
+</section>
+
+</main>
+<script>
+const LEADERBOARD_API = "https://script.google.com/macros/s/AKfycbzeVceMKhVxsxAsZcOchXhiDbF4rL8ADIbXLfn2gUVm_IYEl2ZyvawIIZ3izGU9lXjrpA/exec";
+
+const mcq = [
+["Màu sắc lông của cáo tuyết Bắc Cực là màu trắng vào mùa đông, màu nâu vào mùa hè. Đây là kết quả của quá trình nào?",["Sự tương tác giữa kiểu gene quy định màu lông và nhiệt độ môi trường.","Đột biến gene làm allele quy định lông đen thành allele quy định lông trắng.","Thức ăn ở hai mùa khác nhau gây ra khác biệt về màu lông.","Ánh sáng thay đổi ở hai mùa trực tiếp làm thay đổi màu lông."],"A"],
+["Đối tượng nghiên cứu di truyền của Mendel là",["Đậu Hà Lan.","Hoa phấn.","Chuột bạch.","Ruồi giấm."],"A"],
+["Cơ sở tế bào học của định luật phân li độc lập là",["Sự phân li và tổ hợp của cặp NST tương đồng trong giảm phân và thụ tinh dẫn đến sự phân li, tổ hợp các cặp gene allele.","Sự phân li và tổ hợp của các NST kéo theo sự di truyền cùng nhau của các gene nằm trên NST đó.","Sự phân li độc lập và tổ hợp tự do của các cặp NST trong giảm phân tạo giao tử.","Trao đổi chéo giữa các chromatid khác nguồn trong giảm phân tạo giao tử."],"C"],
+["Bản đồ di truyền là",["Sơ đồ biểu diễn trật tự và khoảng cách tương đối giữa các gene trên NST của nhiều loài.","Sơ đồ phân bố khoảng cách tương đối giữa các locus gene trên NST của nhiều loài.","Sơ đồ biểu diễn trật tự sắp xếp và khoảng cách tương đối giữa các gene trên NST của một loài.","Sơ đồ trình tự nucleotide trong phân tử DNA của một loài."],"C"],
+["Một loài thực vật, xét 2 cặp gene S, s và W, w trên cùng 1 cặp NST. Theo lí thuyết, cách viết kiểu gene nào sau đây đúng?",["Ss/Ww","ss/Ww","Sw/sW","SS/ww"],"C"],
+["Ở một loài thực vật có bộ NST 2n, hợp tử có bộ NST (2n − 1) có thể phát triển thành",["Thể ba.","Thể tam bội.","Thể tứ bội.","Thể một."],"D"],
+["Một trong những đặc điểm di truyền của các gene ngoài nhân ở sinh vật nhân thực là",["Không bị đột biến dưới tác động của các tác nhân gây đột biến.","Luôn tồn tại thành từng cặp allele.","Chỉ mã hóa cho các protein tham gia cấu trúc nhiễm sắc thể.","Không được phân chia đồng đều cho các tế bào con."],"D"],
+["Ở một loài động vật, màu lông do gene trên NST giới tính X quy định, chiều cao do gene trên NST thường quy định, kháng thuốc do gene trong ti thể quy định. Chuyển nhân từ tế bào cơ thể con cái A (lông vàng, chân cao, kháng thuốc) vào tế bào trứng đã loại bỏ nhân của con cái B (lông đỏ, chân thấp, không kháng thuốc). Cơ thể tạo thành có kiểu hình nào?",["Đực, lông vàng, chân thấp, không kháng thuốc.","Cái, lông vàng, chân cao, không kháng thuốc.","Đực, lông vàng, chân cao, không kháng thuốc.","Đực, lông vàng, chân cao, kháng thuốc."],"B"],
+["Ở thỏ Himalaya, người ta cạo một phần lông trắng trên lưng và buộc vào đó một cục nước đá. Sau một thời gian, lông mọc lên tại vị trí này có màu đen. Giải thích phù hợp là",["Nhiệt độ thấp làm thay đổi biểu hiện gene quy định màu lông thỏ.","Nhiệt độ thấp làm allele quy định lông trắng biến đổi thành allele quy định lông đen.","Nhiệt độ thấp gây đột biến làm tăng hoạt động của gene quy định lông đen.","Nhiệt độ thấp làm bất hoạt enzyme cần thiết để sao chép gene quy định màu lông."],"A"],
+["Mức phản ứng của một kiểu gene được xác định bằng",["Số cá thể có cùng kiểu gene đó.","Số kiểu hình có thể có của kiểu gene đó.","Số allele có thể có trong kiểu gene đó.","Số kiểu gene có thể biến đổi từ kiểu gene đó."],"B"],
+["Theo lí thuyết, bằng phương pháp gây đột biến tự đa bội, từ các tế bào thực vật có kiểu gene AA, Aa và aa không tạo ra được tế bào tứ bội có kiểu gene nào?",["aaaa","AAAA","AAaa","AAAa"],"D"],
+["Khi nói về NST giới tính ở người, phát biểu nào sau đây đúng?",["Trên vùng không tương đồng của NST X và Y đều không mang gene.","Trên vùng tương đồng của NST giới tính, gene trên X không có allele tương ứng trên Y.","Trên vùng tương đồng của NST giới tính X và Y, gene tồn tại thành từng cặp allele.","Trên vùng không tương đồng của NST X và Y, các gene tồn tại thành từng cặp."],"C"],
+["Sự trao đổi chéo không cân giữa các chromatid trong một cặp NST kép tương đồng là nguyên nhân dẫn đến",["Hoán vị gene.","Đột biến lặp đoạn và mất đoạn.","Đột biến chuyển đoạn.","Đột biến đảo đoạn."],"B"],
+["Dạng đột biến nào sau đây không phải là đột biến số lượng NST?",["Lệch bội.","Mất đoạn.","Tam bội.","Tứ bội."],"B"],
+["Phép lai nào sau đây là phép lai giữa 2 cơ thể bố mẹ khác nhau về 1 cặp tính trạng tương phản?",["Cây hạt vàng × cây hạt vàng.","Cây thân cao, hạt vàng × cây thân thấp, hạt xanh.","Cây hạt vàng × cây hạt trơn.","Cây hoa tím × cây hoa trắng."],"D"],
+["Theo lí thuyết, phép lai nào sau đây cho đời con có ít loại kiểu gene nhất?",["AaBb × Aabb.","AaBb × AaBb.","AABB × AaBb.","AABb × AaBb."],"C"],
+["Khi nói về ứng dụng thực tiễn của thường biến và mức phản ứng, ứng dụng nào sai?",["Người bị phenylketonuria nếu phát hiện sớm và ăn giảm phenylalanine có thể không biểu hiện kiểu hình bệnh.","Trong trồng trọt và chăn nuôi, có thể tạo giống có mức phản ứng rộng và giới hạn phản ứng lớn về tính trạng năng suất.","Để đạt tầm vóc và sức khỏe tối đa do kiểu gene quy định, cần dinh dưỡng đầy đủ, cân đối và vận động phù hợp.","Khi sử dụng giống mới cần tuân thủ điều kiện gieo trồng, chăn nuôi theo hướng dẫn của nhà sản xuất giống."],"B"],
+["Phát biểu nào sau đây không đúng về hiện tượng liên kết gene?",["Số nhóm gene liên kết thường bằng số NST trong bộ đơn bội của loài.","Các gene trên cùng một NST di truyền cùng nhau tạo thành một nhóm gene liên kết.","Liên kết gene hoàn toàn làm tăng sự xuất hiện biến dị tổ hợp.","Liên kết gene hoàn toàn hạn chế sự xuất hiện biến dị tổ hợp."],"C"]
+];
+const tf = [
+["Khi nói về di truyền liên kết giới tính, liên kết gene và hoán vị gene:",["Hoán vị gene xảy ra khi có sự trao đổi các allele tương ứng trên hai chromatid chị em của cặp NST tương đồng.","Giao tử liên kết tạo thành do có sự trao đổi các đoạn tương đồng giữa hai chromatid không chị em của cặp NST tương đồng trong giảm phân.","Có thể sử dụng tính trạng liên kết với giới tính để sớm phân biệt đực, cái và điều chỉnh tỉ lệ giới tính phục vụ sản xuất.","Liên kết gene là xu hướng di truyền cùng nhau của các gene nằm trên một NST."],[false,false,true,true]],
+["Khi nói về mối quan hệ giữa kiểu gene, môi trường và kiểu hình:",["Kiểu hình quy định mức phản ứng của cơ thể trước điều kiện môi trường.","Kiểu hình là kết quả tương tác giữa kiểu gene và môi trường.","Bố mẹ không truyền cho con những tính trạng có sẵn mà truyền cho con kiểu gene.","Mức phản ứng là tập hợp các kiểu hình của nhiều kiểu gene với các môi trường khác nhau."],[false,true,true,false]],
+["Khi nói về giả thuyết Mendel đặt ra để giải thích kết quả phép lai một cặp tính trạng:",["Giả thuyết di truyền hòa trộn.","Mỗi tính trạng được quy định bởi một cặp nhân tố di truyền.","Các nhân tố di truyền trong tế bào con tồn tại riêng rẽ và không hòa lẫn vào nhau.","Mỗi giao tử chỉ chứa một nhân tố di truyền nguyên vẹn có nguồn gốc từ bố hoặc mẹ."],[false,true,true,true]],
+["Một loài thực vật có 2n = 14. Quan sát số NST ở 7 cặp của một số cá thể, các nhận định đúng hay sai:",["Cá thể 4 là thể ba nhiễm vì tất cả các cặp đều thừa 1 NST.","Cá thể 3 là thể lưỡng bội bình thường (2n).","Cá thể 2 là thể khuyết nhiễm (2n − 2) vì có 1 cặp thiếu 2 NST.","Cá thể 1 là thể ba (2n + 1) vì có 1 cặp thừa 1 NST."],[false,true,true,false]]
+];
+const shortQs = [
+["Trong cơ thể có 2 cặp gene dị hợp Dd, Mm, cần bao nhiêu điều kiện sau đây để tạo 4 loại giao tử DM, dm, Dm, dM với tỉ lệ bằng nhau? I. Không có đột biến. II. Allele trội hoàn toàn. III. Hai cặp gene nằm trên hai cặp NST khác nhau. IV. Mỗi gene quy định một tính trạng. V. Số tế bào giảm phân đủ lớn. VI. Cơ thể mang giới tính đực.", "3"],
+["Có bao nhiêu phát biểu đúng về di truyền và biến dị? I. Di truyền là hiện tượng các tính trạng được truyền từ thế hệ tế bào này sang thế hệ tế bào khác. II. Biến dị là hiện tượng cá thể thế hệ sau mang một số tính trạng khác cá thể thế hệ trước. III. Biến dị chỉ phát sinh nếu trong cơ chế di truyền phát sinh rối loạn. IV. Biến dị và di truyền là hai quá trình song song, gắn liền với sinh sản của sinh vật.", "3"],
+["Cơ thể động vật có kiểu gene NW/nw, giảm phân có hoán vị gene tần số f = 25%, không có đột biến. Giao tử Nw được tạo ra với tỉ lệ bao nhiêu phần trăm?", "12.5"],
+["Cơ thể có kiểu gene Ab/aB, giảm phân có hoán vị gene tần số f = 36%. Khoảng cách tương đối giữa hai gene là bao nhiêu cM?", "36"],
+["Một cây đậu Hà Lan có bộ NST 2n = 14. Theo lí thuyết, số lượng NST trong một tế bào sinh dưỡng của thể tứ bội là bao nhiêu?", "28"],
+["Các gene phân li độc lập, trội lặn hoàn toàn, mỗi gene quy định một tính trạng. Phép lai AaBbDdEe × AaBbDdEe cho đời con tối đa bao nhiêu loại kiểu hình?", "16"]
+];
+function render(){
+ const m=document.getElementById('mcqs');
+ mcq.forEach((q,i)=>{let d=document.createElement('div');d.className='q';d.innerHTML=`<div class="qtitle">Câu ${i+1}. ${q[0]}</div>`+q[1].map((a,j)=>`<label class="opt"><input type="radio" name="m${i}" value="${'ABCD'[j]}">${'ABCD'[j]}. ${a}</label>`).join('');m.appendChild(d)});
+ const t=document.getElementById('truefalse');
+ tf.forEach((q,i)=>{let d=document.createElement('div');d.className='q';d.innerHTML=`<div class="qtitle">Câu ${i+1}. ${q[0]}</div><div class="tfgrid">`+q[1].map((a,j)=>`<div class="tfitem"><strong>${'abcd'[j]}) ${a}</strong><label><input type="radio" name="t${i}_${j}" value="true"> Đúng</label><label><input type="radio" name="t${i}_${j}" value="false"> Sai</label></div>`).join('')+'</div>';t.appendChild(d)});
+ const s=document.getElementById('shortanswers');
+ shortQs.forEach((q,i)=>{let d=document.createElement('div');d.className='q shortq';d.innerHTML=`<div><div class="qtitle">Câu ${i+1}. ${q[0]}</div></div><input type="text" inputmode="decimal" id="s${i}" placeholder="Đáp án">`;s.appendChild(d)});
+}
+function jsonp(params, done){
+ const cb='bxhcb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
+ const script=document.createElement('script');
+ const timeout=setTimeout(()=>{cleanup();done({ok:false,message:'Hết thời gian chờ máy chủ.'})},15000);
+ function cleanup(){clearTimeout(timeout);delete window[cb];script.remove()}
+ window[cb]=(data)=>{cleanup();done(data)};
+ params.callback=cb;
+ script.src=LEADERBOARD_API+'?'+new URLSearchParams(params).toString();
+ script.onerror=()=>{cleanup();done({ok:false,message:'Không kết nối được máy chủ.'})};
+ document.body.appendChild(script);
+}
+function loadLeaderboard(){
+ const status=document.getElementById('lbStatus'),list=document.getElementById('ranking');
+ status.textContent='Đang tải bảng xếp hạng…';
+ jsonp({action:'list'},data=>{
+  if(!data||!data.ok){status.textContent='Chưa tải được bảng xếp hạng: '+(data?.message||'Lỗi máy chủ.');return}
+  list.innerHTML='';
+  (data.rows||[]).forEach((r,i)=>{let li=document.createElement('li');let name=document.createElement('span');name.textContent=r.name;let score=document.createElement('span');score.className='rankscore';score.textContent=Number(r.score).toFixed(2)+'/10';li.append(name,score);list.appendChild(li)});
+  status.textContent=(data.rows||[]).length?'Top '+(data.rows||[]).length+' kết quả tốt nhất':'Chưa có ai nộp bài. Hãy là người đầu tiên!';
+ });
+}
+function submitExam(){
+ const name=document.getElementById('studentName').value.trim();
+ if(!name){alert('Bạn hãy nhập tên hiển thị trước khi nộp bài.');return}
+ const missing=[];
+ mcq.forEach((q,i)=>{if(!document.querySelector(`input[name="m${i}"]:checked`))missing.push('Phần I câu '+(i+1))});
+ tf.forEach((q,i)=>q[1].forEach((a,j)=>{if(!document.querySelector(`input[name="t${i}_${j}"]:checked`))missing.push(`Phần II câu ${i+1}${'abcd'[j]}`)}));
+ shortQs.forEach((q,i)=>{if(!document.getElementById('s'+i).value.trim())missing.push('Phần III câu '+(i+1))});
+ if(missing.length){alert('Bạn còn '+missing.length+' ý chưa trả lời. Ví dụ: '+missing.slice(0,8).join(', '));return}
+ let score=0,detail=[];
+ mcq.forEach((q,i)=>{let v=document.querySelector(`input[name="m${i}"]:checked`).value;let ok=v===q[2];if(ok)score+=.25;detail.push({label:'I.'+(i+1),ok,answer:q[2]})});
+ tf.forEach((q,i)=>q[1].forEach((a,j)=>{let v=document.querySelector(`input[name="t${i}_${j}"]:checked`).value==='true';let ok=v===q[2][j];if(ok)score+=.25;detail.push({label:'II.'+(i+1)+'.'+'abcd'[j],ok,answer:q[2][j]?'Đúng':'Sai'})}));
+ shortQs.forEach((q,i)=>{let raw=document.getElementById('s'+i).value.trim().replace(',','.').replace(/\s/g,'');let val=Number(raw);let ans=Number(q[1]);let ok=Number.isFinite(val)&&Math.abs(val-ans)<0.001;if(ok)score+=.25;detail.push({label:'III.'+(i+1),ok,answer:q[1]})});
+ score=Math.round(score*100)/100;
+ const result=document.getElementById('result');result.style.display='block';
+ result.innerHTML=`<h3>Kết quả: ${score.toFixed(2)}/10 điểm</h3><p>Đúng ${detail.filter(x=>x.ok).length}/${detail.length} ý và câu. Đang gửi kết quả lên bảng xếp hạng…</p>`;
+ const btn=document.getElementById('submitBtn');btn.disabled=true;btn.textContent='Đang gửi điểm…';
+ jsonp({action:'submit',name:name,score:score},data=>{
+  if(data&&data.ok){result.innerHTML=`<h3>Bạn đạt ${score.toFixed(2)}/10 điểm 🎉</h3><p>Đã lưu kết quả lên bảng xếp hạng chung.</p><details><summary>Xem đáp án và kết quả từng câu</summary><ol>${detail.map(x=>`<li>${x.label}: ${x.ok?'Đúng':'Sai'} – đáp án: ${x.answer}</li>`).join('')}</ol></details>`;loadLeaderboard();}
+  else{result.innerHTML=`<h3>Bạn đạt ${score.toFixed(2)}/10 điểm</h3><p>Chưa gửi được lên bảng xếp hạng: ${data?.message||'Lỗi kết nối'}. Hãy thử nộp lại sau.</p>`;btn.disabled=false;btn.textContent='Gửi điểm lên bảng xếp hạng';}
+ });
+}
+render();loadLeaderboard();
+</script>
+</body>
+</html>
